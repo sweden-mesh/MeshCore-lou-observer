@@ -4,7 +4,7 @@
 #
 #   tools/lou-tests.sh [lou-lib checkout]
 #
-# Default: $LOU_LIB, else the `lou = symlink://<path>` in platformio.ini, else the library
+# Default: $LOU_LIB, else the `[lou] lib = symlink://<path>` in platformio.local.ini, else the library
 # PlatformIO installed for env:native (.pio/libdeps/native/lou, installed if missing).
 # Exit 2 when no lou-lib is found, 1 when a target here is tracked or not git-ignored.
 set -euo pipefail
@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 
 LIB="${1:-${LOU_LIB:-}}"
 if [ -z "$LIB" ]; then
-  LIB=$(sed -n 's|^[[:space:]]*lou = symlink://||p' platformio.ini | head -1)
+  LIB=$(sed -n 's|^[[:space:]]*lib = symlink://||p' platformio.local.ini 2>/dev/null | head -1 || true)
 fi
 if [ -z "$LIB" ]; then
   LIB=.pio/libdeps/native/lou
