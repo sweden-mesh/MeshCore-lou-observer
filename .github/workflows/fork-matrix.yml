@@ -1,39 +1,29 @@
-# The fork's images for every board of both bases (TODO 22a ruling 16): the one full image,
-# arrc, x the Observer repeaters from fork/observer, and ar, rc and arrc x the curated core
-# boards from fork/core (scripts/boards-core.txt). The host suites per combination first.
-# One job per Observer image, one per core board with its combinations built in turn
-# (lou-lib tools/ci-plan.sh), to stay under GitHub's 256 jobs in a matrix. From lou-22 also the
-# companion images (scripts/boards-companion.txt), one job each, from the core ref; the ESP32
-# ones against lou's own ESP32 core, fetched and checked by scripts/esp32-core/fetch-core.sh.
+# This base's images for every board (TODO 22a ruling 16): the one full image, asarrc, x the
+# Observer repeaters. The host suites and the stack checks first. One job per image (lou-lib
+# tools/ci-plan.sh).
 #
-# Out: one artifact holding every image, its UNSIGNED manifest (<env>-<features>.unsigned.json,
-# Observer images only) and SHA256SUMS. Nothing here signs, tags or publishes: the release
-# key never leaves the release host, where the release step downloads this artifact, checks
-# the hashes and signs (ruling 15). The release key's PUBLIC half is baked into the images,
-# so it is an input here; the private half is not, and must never be.
+# Out: one artifact holding every image, its UNSIGNED manifest (<env>-<features>.unsigned.json),
+# the alias manifests (tools/build-matrix.sh) and SHA256SUMS. Nothing here signs, tags or
+# publishes: the release key never leaves the release host, where the release step downloads this
+# artifact, checks the hashes and signs (ruling 15). The release key's PUBLIC half is baked into the
+# images, so it is an input here; the private half is not, and must never be.
 name: Fork build matrix
 
 on:
   workflow_dispatch:
     inputs:
-      observer_ref:
-        description: "fork/observer ref to build"
-        default: fork/observer
-      core_ref:
-        description: "fork/core ref to build"
-        default: fork/core
+      ref:
+        description: "the ref of this base to build"
+        default: main
       revision:
         description: "the revision, lou-<nn>"
-        default: lou-21
+        default: lou-24rc1
       release_pubkey:
         description: "the release key's public half (64 hex), baked into every image"
         default: 38A263C44AF0E60E766AEF4A2D985ECE2FC16FFC533BF453A37FF4CF15A9325C
       boards:
-        description: "empty: the curated boards; all: every repeater board of both bases, to see which fit"
+        description: "empty: the curated boards; all: every repeater board of this base, to see which fit"
         default: ""
-      companions:
-        description: "yes: also the companion images (lou-22 and later); no: repeaters only"
-        default: "yes"
       build_number:
         description: "FIRMWARE_BUILD_NUMBER; leave empty, a number becomes .<n> in the version, which the lou-<nn>-<features>-<hash> name has no place for"
         default: ""
@@ -48,39 +38,31 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.observer_ref }}", path: observer, fetch-depth: 0 }
-      - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.core_ref }}", path: core }
+        with: { ref: "${{ inputs.ref }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install platformio
-      - name: The fork's files are identical on both refs
-        working-directory: observer
-        run: |
-          git fetch --no-tags origin "${{ inputs.core_ref }}"
-          bash scripts/fork-check.sh HEAD FETCH_HEAD
-      - name: Each base still plans what it planned
-        run: |
-          (cd observer && bash tools/lou-tool.sh check-build-matrix.sh)
-          (cd core && bash tools/lou-tool.sh check-build-matrix.sh)
+      - name: This base still plans what it planned
+        run: bash tools/lou-tool.sh check-build-matrix.sh
       - id: plan
-        run: echo "matrix=$(REVISION='${{ inputs.revision }}' BOARDS='${{ inputs.boards }}' COMPANION='${{ inputs.companions == 'no' && '0' || '1' }}' bash observer/tools/lou-tool.sh ci-plan.sh observer core)" >> "$GITHUB_OUTPUT"
+        env:
+          BOARDS: ${{ inputs.boards }}
+        run: |
+          # ci-plan.sh plans two bases from saved dry runs; this repository holds the Observer one only.
+          b=(); [ -z "$BOARDS" ] || b=(-b all)
+          bash tools/lou-tool.sh build-matrix.sh -n "${b[@]}" > "$RUNNER_TEMP/observer.txt"
+          echo "matrix=$(bash tools/lou-tool.sh ci-plan.sh --from "$RUNNER_TEMP/observer.txt" /dev/null)" >> "$GITHUB_OUTPUT"
 
   host-tests:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { base: observer, envs: "-e native -e native_kiss_modem -e native_v2 -e native_ar -e native_rc -e native_arrc" }
-          - { base: core, envs: "-e native -e native_kiss_modem -e native_ar" }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ matrix.base == 'observer' && inputs.observer_ref || inputs.core_ref }}" }
+        with: { ref: "${{ inputs.ref }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install platformio
-      - run: pio test ${{ matrix.envs }}
+      - run: bash tools/lou-tests.sh
+      - run: pio test -e native -e native_ota_channel -e native_kiss_modem -e native_jwt_helper -e native_v2 -e native_ar -e native_rc -e native_arrc
 
   # No fork function may put 2 KB or more, or an unbounded frame, on the stack (TODO 20,
   # L23-2): one Observer build with -fstack-usage, read by lou-lib's tools/check_stack_frames.py.
@@ -89,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.observer_ref }}" }
+        with: { ref: "${{ inputs.ref }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install platformio
@@ -124,7 +106,7 @@ jobs:
     name: build ${{ matrix.env }} ${{ matrix.combo }}
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ matrix.base == 'observer' && inputs.observer_ref || inputs.core_ref }}" }
+        with: { ref: "${{ inputs.ref }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/cache@v4
@@ -132,34 +114,6 @@ jobs:
           path: ~/.platformio
           key: pio-${{ matrix.base }}-${{ matrix.env }}-${{ hashFiles('platformio.ini', 'variants/**/platformio.ini') }}
       - run: pip install platformio
-      # An ESP32 companion is built against lou's ESP32 core, which has the chip's power management
-      # compiled in. The archive is a file of a pre-release in this repository, checked against the
-      # checksum in fetch-core.sh; it is kept between jobs under that script's own hash.
-      - name: The companion's packages, and whether it is an ESP32
-        id: esp32
-        if: matrix.base == 'companion'
-        run: |
-          pio pkg install -e "${{ matrix.env }}"
-          # lou's core is Arduino-ESP32 2.0.17 for esp32s3, esp32c3 and esp32; the ESP32-C6 builds on the
-          # 3.x framework, whose libraries are their own package, and gets the C6 core (fetch-core.sh esp32c6).
-          F="$HOME/.platformio/packages/framework-arduinoespressif32"
-          L="$HOME/.platformio/packages/framework-arduinoespressif32-libs"
-          if [ -d "$F/tools/sdk/esp32s3" ] || [ -d "$F/tools/sdk/esp32c3" ] || [ -d "$F/tools/sdk/esp32" ]; then
-            [ -d "$F/tools/sdk" ] && echo "is=yes" >> "$GITHUB_OUTPUT"
-          elif [ -d "$L/esp32c6" ]; then   # the C6 core replaces only esp32c6's libraries
-            echo "is=yes" >> "$GITHUB_OUTPUT"
-            echo "core=esp32c6" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/cache@v4
-        if: steps.esp32.outputs.is == 'yes'
-        with:
-          path: ${{ runner.temp }}/lou-core/lou-esp32*-core-*.tar.xz
-          key: lou-esp32-core-${{ steps.esp32.outputs.core }}-${{ hashFiles('scripts/esp32-core/fetch-core.sh') }}
-      - name: lou's ESP32 core
-        if: steps.esp32.outputs.is == 'yes'
-        run: |
-          bash scripts/esp32-core/fetch-core.sh "$RUNNER_TEMP/lou-core" ${{ steps.esp32.outputs.core }}
-          echo "LOU_ESP32_CORE=$RUNNER_TEMP/lou-core/packages" >> "$GITHUB_ENV"
       - name: Build
         env:
           REVISION: ${{ inputs.revision }}
@@ -248,7 +202,10 @@ jobs:
           files=(*)
           [ ${#files[@]} -gt 0 ] || { echo "no images"; exit 1; }
           sha256sum "${files[@]}" > SHA256SUMS
-          echo "$(ls | wc -l) files, ${#manifests[@]} unsigned manifests"
+          images=(*.bin)
+          echo "$(ls | wc -l) files: ${#images[@]} images, ${#manifests[@]} unsigned manifests, SHA256SUMS"
+          # GitHub holds at most 1 000 assets in one release.
+          [ "$(ls | wc -l)" -lt 1000 ] || { echo "1 000 or more assets: too many for one release"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: candidate-${{ inputs.revision }}
