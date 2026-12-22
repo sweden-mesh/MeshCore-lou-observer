@@ -13,10 +13,10 @@
 #include <Arduino.h>
 #include "CommonCLI.h"
 #include "OtaChannel.h"
-#include "OtaUpdateMode.h"
+#include <helpers/OtaUpdateMode.h>
 #include "TxtDataHelpers.h"
 #include "AlertReporter.h"  // for alertReporterBannedChannelMatch[Hex]()
-#include "MQTTObserverValidation.h"  // pure input validators (host-testable)
+#include <helpers/MQTTObserverValidation.h>  // pure input validators (host-testable)
 #include "NetworkLink.h"
 #include "WifiPowerSavePolicy.h"     // one powersave value->mode/name mapping
 #include "WifiTxPowerPolicy.h"       // wifi.txpower parsing and dBm formatting
@@ -31,10 +31,10 @@
 #ifdef WITH_MQTT_BRIDGE
 #include "bridges/MQTTBridge.h"
 #include "CrashReport.h"
-#include "MQTTConnectionPolicy.h"  // classifySlotActivation() — "will this slot connect here?"
+#include <helpers/MQTTConnectionPolicy.h>  // classifySlotActivation() — "will this slot connect here?"
 #include "MQTTDefaults.h"
 #include "MQTTNeighborsPolicy.h"  // mqtt.neighbors auto/on/off and per-preset opt-in
-#include "MQTTPacketFilter.h"
+#include <helpers/MQTTPacketFilter.h>
 #include "MQTTTopicRouter.h"   // mqttSlotIata() — a slot's effective region code
 #include "ObserverSelfHealRtc.h"  // last self-heal cause and count for get mqtt.selfheal
 #endif

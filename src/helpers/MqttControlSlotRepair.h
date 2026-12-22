@@ -1,7 +1,7 @@
 #pragma once
 
 #include "MQTTPrefsStorage.h"
-#include "MqttControlLogic.h"
+#include <helpers/MqttControlLogic.h>
 
 #ifdef WITH_MQTT_BRIDGE
 

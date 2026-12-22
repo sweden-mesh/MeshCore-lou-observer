@@ -2,7 +2,7 @@
 
 #if defined(ESP_PLATFORM)
 
-#include "MQTTConnectionPolicy.h"
+#include <helpers/MQTTConnectionPolicy.h>
 #include "WifiPowerSavePolicy.h"
 #include "WifiTxPowerPolicy.h"
 

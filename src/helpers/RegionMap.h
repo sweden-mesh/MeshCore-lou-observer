@@ -3,7 +3,7 @@
 #include <Arduino.h>   // needed for PlatformIO
 #include <Packet.h>
 #include "TransportKeyStore.h"
-#include "RegionEntry.h"
+#include <helpers/RegionEntry.h>
 
 #ifndef MAX_REGION_ENTRIES
   #define MAX_REGION_ENTRIES  32

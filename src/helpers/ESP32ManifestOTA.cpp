@@ -21,7 +21,7 @@
 #include <Update.h>
 #include <ArduinoJson.h>
 #include <mbedtls/sha256.h>
-#include "OtaVerifyLogic.h"
+#include <helpers/OtaVerifyLogic.h>
 #include <ForkFeatures.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -33,7 +33,7 @@
 #include <nvs.h>
 #include "OtaChannel.h"
 #include "OtaCheckPolicy.h"
-#include "OtaUpdateMode.h"
+#include <helpers/OtaUpdateMode.h>
 #include "bridges/MQTTBridge.h"
 #include <atomic>
 
