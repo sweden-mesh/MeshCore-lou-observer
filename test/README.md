@@ -19,6 +19,14 @@ passed). PlatformIO's "0 test cases" line is just its Unity-style counter and
 does not reflect the GoogleTest count — run the built binary directly
 (`.pio/build/native/program`) to see the per-assertion breakdown.
 
+The fork's suites (those whose source under test is one of lou-lib's helpers, such as
+`test_autoreply` and `test_mqtt_control`), `test/stubs/` and the files they read in `test/data/`
+live in lou-lib's `test/`. `tools/lou-tests.sh` copies them here, git-ignored; run it first:
+
+```sh
+tools/lou-tests.sh && pio test -e native -e native_v2 -e native_ar -e native_rc -e native_arrc
+```
+
 ## Suites
 
 | Suite | Source under test | Covers |
