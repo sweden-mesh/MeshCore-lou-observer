@@ -178,7 +178,7 @@ jobs:
       - name: Verify beta channel is baked in
         # Fail fast rather than publish firmware that would OTA itself onto the
         # production channel: checks every .bin the shard publishes.
-        run: python3 scripts/verify_ota_channel.py --expect beta
+        run: bash tools/lou-tool.sh verify_ota_channel.py --expect beta
 
       - name: Upload Shard Artifact
         uses: actions/upload-artifact@v4

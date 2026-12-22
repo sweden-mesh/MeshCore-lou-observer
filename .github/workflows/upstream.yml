@@ -1,5 +1,5 @@
 # New upstream versions into the fork, up to a pull request (UPSTREAM-1). Every morning, for each
-# base, scripts/upstream-check.sh asks whether there is a newer upstream than the fork carries:
+# base, lou-lib's tools/upstream-check.sh asks whether there is a newer upstream than the fork carries:
 # the newest repeater-v* tag of meshcore-dev/MeshCore for fork/core, the head of agessaman's
 # observer-firmware for fork/observer. A clean merge becomes a branch upstream/<kind>-<name> and a
 # pull request into the base, with the build check and the unit tests started on it; a conflict
@@ -39,7 +39,7 @@ jobs:
         id: check
         run: |
           git fetch --no-tags origin fork/observer fork/core
-          bash scripts/upstream-check.sh ${{ matrix.kind }} origin/${{ matrix.base }} | tee -a "$GITHUB_OUTPUT"
+          bash tools/lou-tool.sh upstream-check.sh ${{ matrix.kind }} origin/${{ matrix.base }} | tee -a "$GITHUB_OUTPUT"
 
       - name: Already open?
         id: open
@@ -73,4 +73,4 @@ jobs:
 
           $(for f in ${{ steps.check.outputs.files }}; do echo "- \`$f\`"; done)
 
-          To merge by hand: \`bash scripts/upstream-check.sh ${{ matrix.kind }}\` reproduces it; resolve on that branch, run \`scripts/fork-check.sh\` and the host suites, and open the pull request. The workflow does not open another issue for this version while this one is open."
+          To merge by hand: \`bash tools/lou-tool.sh upstream-check.sh ${{ matrix.kind }}\` reproduces it; resolve on that branch, run \`scripts/fork-check.sh\` and the host suites, and open the pull request. The workflow does not open another issue for this version while this one is open."
