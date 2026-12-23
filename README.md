@@ -1,86 +1,127 @@
-# MeshCore Observer, with the fork's features
+# MeshCore-lou-observer: the lou firmware on the MeshCore Observer
 
-> ## ⬇️ Get the firmware: [sweden-mesh.github.io/firmware](https://sweden-mesh.github.io/firmware/)
->
-> **Flash a node from the [firmware page](https://sweden-mesh.github.io/firmware/)**, not from
-> this repository. Pick the node type, the features and the board: it gives you one file, how to
-> flash it, and the console commands to set it up. Every file is also in the
-> [latest release](https://github.com/sweden-mesh/MeshCore-lou/releases/latest).
+> **To flash a node, use the [firmware page](https://sweden-mesh.github.io/firmware/)**, not this
+> repository. Pick the node type, the features and the board: it gives you one file, how to
+> flash it, and the console commands to set it up.
 
-**This repository is a fork**, kept by sweden-mesh, of [MeshCore](https://github.com/meshcore-dev/MeshCore)
-and [agessaman's MeshCore Observer](https://github.com/agessaman/MeshCore). It is not the official
-MeshCore. Two branches carry the fork: `fork/observer` (this one, on the Observer) and
-[`fork/core`](https://github.com/sweden-mesh/MeshCore-lou/tree/fork/core) (on stock MeshCore).
+**This is the lou firmware for Observer repeaters**: [agessaman's MeshCore Observer](https://github.com/agessaman/MeshCore),
+which reports what it hears to MQTT, plus auto-reply, signed remote control over MQTT and the
+mesh, signed pull OTA, auto-scope and upkeep. It is kept by sweden-mesh and is not the official
+MeshCore or the Observer itself.
 
-## Flavours
-
-All images are repeaters. From lou-22 each board has one image with every feature, each off until
-you switch it on. The [firmware page](https://sweden-mesh.github.io/firmware/) picks the right one.
-
-| image | built from | boards | what you get |
-|---|---|---|---|
-| **Observer** (`asarrc`) | the Observer, `fork/observer` | 33 ESP32 | Wi-Fi: reports what it hears to MQTT, takes remote control over MQTT and the mesh, updates itself over Wi-Fi; plus auto-reply and auto-scope |
-| **Without Wi-Fi** (`asarrc`) | stock MeshCore, `fork/core` | 89: ESP32, nRF52, RP2040, STM32 | auto-reply, remote control over the mesh and auto-scope; updated by cable or Bluetooth |
-| **Small boards** (`asar` or `asrc`) | stock MeshCore, `fork/core` | the 4 STM32WLE5 boards (RAK3x72, Tiny Relay, Wio-E5, Wio-E5 mini) | the full image does not fit: auto-scope with either auto-reply or remote control, without upkeep (the Wio-E5 mini: `asar` only) |
-
-Before lou-22 the Observer had one full image from lou-21 (`arrc`) and three before that (`ar`,
-`rc`, `arrc`); the boards without Wi-Fi had `ar`, `rc` and `arrc`. An Observer node on any of
-them updates to the full image by itself; [docs/fork.md](docs/fork.md) has the details.
+- **Upstream:** agessaman/MeshCore, the head of branch `observer-firmware`.
+  `.github/workflows/upstream.yml` turns a newer one into a branch and a pull request; it never
+  merges or releases.
+- **Images:** one `asarrc` image per board, 34 ESP32 Observer repeater boards, each feature
+  off until a setting switches it on. An image names itself in the file and in `ver`:
+  `<board>-<mcu>-v<MeshCore version>-lou-<nn>-<features>-<hash>`.
+- **Update channel:** an image built here takes signed updates over Wi-Fi from this
+  repository's releases only: `https://github.com/sweden-mesh/MeshCore-lou-observer/releases/latest/download` (`ota branch prod`) and
+  the release tagged `beta` (`ota branch beta`). `get ota` shows the channel. A build without
+  the release key's public half (`OTA_RELEASE_PUBKEY`) refuses every update. [ota.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md)
+  has the details.
+- **Releases:** in [this repository's releases](https://github.com/sweden-mesh/MeshCore-lou-observer/releases), none yet.
+  Every release up to lou-23 is in the old repository, [MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). The Observer nodes in the field take their updates from there
+  (`…/MeshCore-lou/releases/latest/download`), and it stays their channel until the first
+  release from the new repositories, which waits for the operator's go. From then on, MeshCore-lou
+  gets pointer releases that move each node to this repository on its next update, with no
+  re-flash ([ota.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md), "The channel").
 
 What the features do:
 
-- **Auto-reply** ([docs/autoreply.md](docs/autoreply.md)): the repeater answers `test` on
+- **Auto-reply** ([autoreply.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/autoreply.md)): the repeater answers `test` on
   `#test-<region>`, where the region is its `region home` (for example `#test-se-jkp`), so
   anyone can see which repeaters hear them. Replies wait 10 to 120 seconds in a slot of their
   own so they don't collide, and are rate limited. It also answers on the national `#test-se`
   (`set autoreply.national auto|off|<region>`) and, on an Observer node, on the legacy
   `#test-<iata>`.
-- **Remote control** ([docs/mqtt-control.md](docs/mqtt-control.md)): console commands sent over
+- **Remote control** ([mqtt-control.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md)): console commands sent over
   MQTT or over the mesh, signed with the owner's Ed25519 key and checked on the node. The key is
   set by cable, once over the admin login for a node without one, and replaced with `rekey`.
   Identity, radio and destructive commands are refused. On stock boards remote control works
   over the mesh only. Sent with [mccontrol](https://mccontrol.meshcoresverige.se). From lou-20
   the settings are `cmd` (`set cmd on`); the `mqtt.cmd` names of lou-18 are gone. From lou-21
   the node speaks one scheme, mcc3, and the old topics and requests are gone:
-  [upgrading to lou-21](docs/mqtt-control.md#upgrading-to-lou-21). Also from lou-20:
-  - [The relay](docs/mqtt-control.md#relaying-one-nodes-mqtt-for-another-nodes-command-lou-20): an Observer node
+  [upgrading to lou-21](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#upgrading-to-lou-21). Also from lou-20:
+  - [The relay](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#relaying-one-nodes-mqtt-for-another-nodes-command-lou-20): an Observer node
     sends its owner's commands over the air to the owner's nodes without Wi-Fi and returns the
     answers, one at a time, on a fixed airtime and flood budget. `set relay any|own|off`; from
     lou-21 `any`, the default, serves other owners too, within caps.
-  - [Over the mesh](docs/mqtt-control.md#over-the-mesh-when-wi-fi-or-the-broker-is-down-lou-19): an Observer node
+  - [Over the mesh](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#over-the-mesh-when-wi-fi-or-the-broker-is-down-lou-19): an Observer node
     takes the same signed commands from a companion radio when its broker is down.
     `set cmd.mesh off|on|auto`.
-  - [The alive message](docs/mqtt-control.md#mcc3-keyed-by-the-node-sealed-to-its-owner-lou-20): an Observer node
+  - [The alive message](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#mcc3-keyed-by-the-node-sealed-to-its-owner-lou-20): an Observer node
     announces itself, sealed to its owner, so the tools find it. `set alive.interval <5-1440>`
     (minutes).
-  - [`time <epoch>`](docs/mqtt-control.md#mending-a-clock-over-the-mesh-time-epoch) mends a clock that fell
-    behind, over the mesh only; [`get sensors`](docs/mqtt-control.md#what-may-be-sent) reads the node's sensors;
-    [`set cmd.debug on|off`](docs/mqtt-control.md#joining-the-log-lines) prints the plane's decisions on the
+  - [`time <epoch>`](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#mending-a-clock-remotely-time-epoch) mends a clock that fell
+    behind, over the mesh only; [`get sensors`](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#what-may-be-sent) reads the node's sensors;
+    [`set cmd.debug on|off`](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md#joining-the-log-lines) prints the plane's decisions on the
     serial console.
-- **Signed OTA** ([docs/ota.md](docs/ota.md)): every Observer image. `ota update` fetches the
+- **Signed OTA** ([ota.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md)): every Observer image. `ota update` fetches the
   latest release over Wi-Fi and installs it only if the signature checks out. The stock
   flavours have none.
-- **Auto-scope** (`as`, from lou-22; [docs/auto-scope-guide.md](docs/auto-scope-guide.md)): the repeater
+- **Auto-scope** (`as`, from lou-22; [auto-scope-guide.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/auto-scope-guide.md)): the repeater
   declares the region companions should use (`region client-default <name>`), answers their
   requests and sends a short beacon every 10 minutes (`region beacon <minutes>`), so a companion
   with auto-scope learns its region, also on the move. Off until a region is declared.
 
-Not here: with no features, use [MeshCore's own flasher](https://meshcore.io/flasher); for the
-Observer alone, [agessaman's Observer firmware](https://observer.gessaman.com/).
+Not here: for the Observer without the lou features, [agessaman's Observer firmware](https://observer.gessaman.com/);
+for boards without Wi-Fi, [MeshCore-lou-core](https://github.com/sweden-mesh/MeshCore-lou-core).
 
-An image names its flavour in the file and in `ver`:
-`<board>-<mcu>-v<MeshCore version>-lou-<nn>-<features>-<hash>`, for example
-`Heltec_v3_repeater_observer_mqtt-esp32s3-v1.18.0-lou-20-ar-9c6c0a0.bin`.
+## The lou repositories
 
-## For developers
+| repository | what it is | built on |
+|---|---|---|
+| [MeshCore-lou-core](https://github.com/sweden-mesh/MeshCore-lou-core) | repeaters without Wi-Fi and the companions; no pull OTA | [MeshCore](https://github.com/meshcore-dev/MeshCore)'s `repeater-v*` tags |
+| [MeshCore-lou-observer](https://github.com/sweden-mesh/MeshCore-lou-observer) | the Observer repeaters, with signed pull OTA | [agessaman's Observer](https://github.com/agessaman/MeshCore), `observer-firmware` |
+| [MeshCore-lou-gdpr](https://github.com/sweden-mesh/MeshCore-lou-gdpr) | the same on the GDPR Observer, which can withhold personal data from MQTT | [MeshCore-observer-gdpr](https://github.com/sweden-mesh/MeshCore-observer-gdpr)'s `gdpr-v*` tags |
+| [lou-lib](https://github.com/sweden-mesh/lou-lib) | the shared code, host suites, tools and docs, pinned by tag in each base | nothing |
 
-This branch adds auto-reply, signed remote control over MQTT and signed pull
-OTA to the MeshCore Observer firmware, released as one image (`arrc`) from lou-21:
-[`docs/fork.md`](docs/fork.md) for the combinations and how they are built,
-[`docs/fork-overview.md`](docs/fork-overview.md) for what they do,
-[`docs/quick-check-guide.md`](docs/quick-check-guide.md) for setting up a repeater, and
-[`docs/fork-contributing.md`](docs/fork-contributing.md) before changing anything.
-The Observer's and upstream's own README follows.
+The lou docs are in lou-lib: [the index](https://github.com/sweden-mesh/lou-lib/blob/main/docs/README.md), with the lineages, what each feature
+does, [setting up a repeater](https://github.com/sweden-mesh/lou-lib/blob/main/docs/quick-check-guide.md), [remote control](https://github.com/sweden-mesh/lou-lib/blob/main/docs/mqtt-control.md),
+[OTA and the channels](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md), and [how the images are built](https://github.com/sweden-mesh/lou-lib/blob/main/docs/fork.md).
+
+## Building
+
+You need [PlatformIO](https://docs.platformio.org) and bash. The shared code comes from
+[lou-lib](https://github.com/sweden-mesh/lou-lib) at the tag `platformio.ini` pins (`[lou] lib = ...#<tag>`); PlatformIO
+fetches it.
+
+```sh
+git clone https://github.com/sweden-mesh/MeshCore-lou-observer.git
+cd MeshCore-lou-observer
+tools/lou-tool.sh build-matrix.sh -n                                   # what this base builds, nothing built
+tools/lou-tool.sh build-matrix.sh -c asarrc -b Heltec_v3_repeater_observer_mqtt -r lou-24   # one image, in .pio/matrix/
+```
+
+`build-matrix.sh` gives each board its feature switches and calls `build.sh`; if you call
+`build.sh` yourself, use `bash build.sh`, never `sh build.sh`.
+
+To build against a local lou-lib checkout next to this one, for work on both, create
+`platformio.local.ini` (git-ignored):
+
+```ini
+[lou]
+lib = symlink://../lou-lib
+```
+
+`tools/lou-tests.sh` and `tools/lou-tool.sh` then use that checkout too. Delete the file to go
+back to the pinned tag. [fork.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/fork.md) has the combinations and the CI matrix.
+
+## Testing
+
+```sh
+tools/lou-tests.sh      # copies lou-lib's host suites and test data into test/ (git-ignored)
+pio test -e native -e native_ota_channel -e native_kiss_modem -e native_jwt_helper -e native_v2 -e native_ar -e native_rc -e native_arrc
+```
+
+This is the list CI runs (`.github/workflows/run-unit-tests.yml`). Every pull request into
+`main` and push to it also compiles each combination on one ESP32 and one nRF52 board
+(`fork-pr.yml`); the full matrix is `fork-matrix.yml`, started by hand. Read
+[fork-contributing.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/fork-contributing.md) before changing anything; a change to shared
+code is made in lou-lib, not here.
+
+The rest of this file is the Observer's and upstream MeshCore's README.
 
 ---
 
