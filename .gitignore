@@ -54,9 +54,11 @@ scripts/__pycache__/*
 /test/test_mqtt_slot_auth/
 /test/test_mqtt_v3/
 /test/test_ota_auto/
+/test/test_ota_mirror/
 /test/test_ota_verify/
 /test/test_staged_file/
 /test/test_upkeep/
+/test/test_wifi_ssid_twin/
 /test/stubs/
 /test/data/command-verdicts-rc.txt
 /test/data/command-verdicts.txt
