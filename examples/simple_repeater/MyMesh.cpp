@@ -2557,5 +2557,6 @@ bool MyMesh::hasPendingWork() const {
 #if defined(WITH_BRIDGE)
   if (bridge && bridge->isRunning()) return true;  // bridge needs WiFi radio, can't sleep
 #endif
+  if (fork.gettingGpsTime()) return true;   // asleep, an ESP32 loses what the GPS says
   return _mgr->getOutboundCount(0xFFFFFFFF) > 0;
 }
