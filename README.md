@@ -20,12 +20,10 @@ MeshCore or the Observer itself.
   the release tagged `beta` (`ota branch beta`). `get ota` shows the channel. A build without
   the release key's public half (`OTA_RELEASE_PUBKEY`) refuses every update. [ota.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md)
   has the details.
-- **Releases:** in [this repository's releases](https://github.com/sweden-mesh/MeshCore-lou-observer/releases), none yet.
-  Every release up to lou-23 is in the old repository, [MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). The Observer nodes in the field take their updates from there
-  (`…/MeshCore-lou/releases/latest/download`), and it stays their channel until the first
-  release from the new repositories, which waits for the operator's go. From then on, MeshCore-lou
-  gets pointer releases that move each node to this repository on its next update, with no
-  re-flash ([ota.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md), "The channel").
+- **Releases:** in [this repository's releases](https://github.com/sweden-mesh/MeshCore-lou-observer/releases), from lou-24 on.
+  Those up to lou-22, and lou-23's test versions, are in the old repository, [MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). A node on lou-23 or older asks that repository for updates
+  (`…/MeshCore-lou/releases/latest/download`). It gets pointer releases there, which move the node
+  to this repository on its next update, with no re-flash ([ota.md](https://github.com/sweden-mesh/lou-lib/blob/main/docs/ota.md), "The channel").
 
 What the features do:
 
