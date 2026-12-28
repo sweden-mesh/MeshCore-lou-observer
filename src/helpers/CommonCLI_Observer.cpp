@@ -758,7 +758,7 @@ bool CommonCLI::handleObserverSetCmd(uint32_t sender_timestamp, const char* conf
         }
       }
     } else {
-      sprintf(reply, "unknown config: %s", config);
+      snprintf(reply, 160, "unknown config: %s", config);
     }
   } else if (memcmp(config, "mqtt.analyzer.us ", 17) == 0) {
     const int slot = 0;
@@ -1167,7 +1167,7 @@ bool CommonCLI::handleObserverGetCmd(uint32_t sender_timestamp, const char* conf
     } else if (memcmp(subcmd, "diag", 4) == 0) {
       MQTTBridge::formatSlotDiagReply(reply, 160, slot);
     } else {
-      sprintf(reply, "??: %s", config);
+      snprintf(reply, 160, "??: %s", config);
     }
   } else if (memcmp(config, "wifi.ssid", 9) == 0) {
     wifiSsidFormatReply(_mqtt_prefs.wifi_ssid, reply, 160);

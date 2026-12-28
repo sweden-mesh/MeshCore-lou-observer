@@ -1809,7 +1809,7 @@ void CommonCLI::handleSetCmd(uint32_t sender_timestamp, char* command, char* rep
     }
   #endif
   } else {
-    sprintf(reply, "unknown config: %s", config);
+    snprintf(reply, 160, "unknown config: %s", config);
   }
 }
 
@@ -1962,7 +1962,7 @@ void CommonCLI::handleGetCmd(uint32_t sender_timestamp, char* command, char* rep
       sprintf(reply, "No extra SF configured");
     }
   } else {
-    sprintf(reply, "??: %s", config);
+    snprintf(reply, 160, "??: %s", config);
   }
 }
 
