@@ -70,3 +70,6 @@ scripts/__pycache__/*
 /test/data/manifest-lou-21-example-alias-ar.json
 /test/data/manifest-lou-21-example-arrc.json
 /test/data/mcc3-vectors.json
+/test/test_old_key_copy/
+/test/test_second_copy/
+/test/test_keep_old_file/
