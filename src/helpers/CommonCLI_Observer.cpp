@@ -1402,6 +1402,8 @@ bool CommonCLI::handleObserverCommand(uint32_t sender_timestamp, char* command, 
       } else {
         _board->otaCheck(_prefs->ota_channel, _callbacks->getFirmwareVer(), reply);
       }
+    } else if (_callbacks->isDeferredOtaUpdatePending()) {
+      strcpy(reply, "ERR: an update is already on its way");   // a second one would undo `ota switch`
     } else if (const char* refusal = otaUpdateModeRefusal(_board->otaImagePending())) {
       strcpy(reply, refusal);
     } else if (_board->otaNeedsUpdateMode()) {
